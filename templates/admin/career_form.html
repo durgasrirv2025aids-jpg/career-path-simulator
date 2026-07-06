@@ -1,0 +1,99 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit' if career else 'Add' }} Career — Admin{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  <div class="flex items-center gap-4 mb-8 fade-in">
+    <a href="/admin/careers" class="text-slate-400 hover:text-white transition-all">← Back</a>
+    <h1 class="text-3xl font-black text-white">{{ 'Edit' if career else 'Add New' }} <span class="grad-text">Career</span></h1>
+  </div>
+
+  <form method="POST" class="space-y-6 fade-in">
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-white mb-5">Basic Info</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Career Title *</label>
+          <input type="text" name="career_title" value="{{ career.career_title if career else '' }}" required placeholder="e.g. Software Developer"/>
+        </div>
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Description *</label>
+          <textarea name="description" rows="3" required placeholder="Brief description of this career...">{{ career.description if career else '' }}</textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Salary Range</label>
+            <input type="text" name="avg_salary_inr" value="{{ career.avg_salary_inr if career else '' }}" placeholder="₹4,00,000 – ₹20,00,000 per year"/>
+          </div>
+          <div>
+            <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Growth Potential</label>
+            <select name="growth_potential">
+              {% for g in ['High','Medium','Low'] %}
+              <option value="{{ g }}" {% if career and career.growth_potential==g %}selected{% endif %}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Min Education Required</label>
+          <select name="min_education">
+            {% for edu in education_levels %}
+            <option value="{{ edu.value }}" {% if career and career.min_education==edu.value %}selected{% endif %}>{{ edu.emoji }} {{ edu.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-white mb-5">Skills & Tags</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Required Skills (comma-separated)</label>
+          <input type="text" name="required_skills" value="{{ (career.required_skills or [])|join(', ') if career else '' }}" placeholder="Python, JavaScript, SQL, Git..."/>
+        </div>
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Interest Tags (comma-separated)</label>
+          <input type="text" name="interest_tags" value="{{ (career.interest_tags or [])|join(', ') if career else '' }}" placeholder="Technology, Business..."/>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-white mb-5">Work Environment</h2>
+      <div class="grid grid-cols-3 gap-3">
+        {% for env in work_environments %}
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="work_environment" value="{{ env.value }}" {% if career and env.value in (career.work_environment or []) %}checked{% endif %} class="w-4 h-4" style="width:16px;padding:0"/>
+          <span class="text-slate-300 text-sm">{{ env.emoji }} {{ env.label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-white mb-5">Career Roadmap</h2>
+      <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Roadmap Steps (one per line)</label>
+      <textarea name="roadmap" rows="7" placeholder="Step 1: Learn fundamentals&#10;Step 2: Build projects&#10;Step 3: Get internship...">{{ (career.roadmap or [])|join('\n') if career else '' }}</textarea>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-white mb-5">Settings</h2>
+      <div class="flex gap-8">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="leadership_required" {% if career and career.leadership_required %}checked{% endif %} class="w-4 h-4" style="width:16px;padding:0"/>
+          <span class="text-slate-300 text-sm">Leadership Required</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="is_active" {% if not career or career.is_active %}checked{% endif %} class="w-4 h-4" style="width:16px;padding:0"/>
+          <span class="text-slate-300 text-sm">Active (visible to users)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="flex gap-4">
+      <button type="submit" class="px-8 py-3 rounded-xl grad-btn text-white font-bold">{{ 'Update Career' if career else 'Add Career' }}</button>
+      <a href="/admin/careers" class="px-8 py-3 rounded-xl border border-white/20 hover:bg-white/5 text-white font-semibold transition-all">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

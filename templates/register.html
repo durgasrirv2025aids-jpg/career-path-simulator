@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — CareerPath AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;background:#020817;color:#e2e8f0;min-height:100vh}
+    h1,h2,h3{font-family:'Space Grotesk',sans-serif}
+    .grad-text{background:linear-gradient(135deg,#60a5fa,#a78bfa,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .grad-btn{background:linear-gradient(135deg,#2563eb,#7c3aed);transition:all 0.3s}
+    .grad-btn:hover{background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 0 25px rgba(99,102,241,0.4);transform:translateY(-1px)}
+    input{background:rgba(30,41,59,0.5)!important;border:1px solid rgba(255,255,255,0.1)!important;color:#e2e8f0!important;border-radius:0px;padding:24px 20px;width:100%;outline:none;transition:all 0.3s;font-family:'Inter',sans-serif}
+    input:focus{border-color:rgba(99,102,241,0.5)!important;box-shadow:0 0 0 3px rgba(99,102,241,0.1)!important}
+    input::placeholder{color:#64748b}
+    .toast{position:fixed;top:20px;right:20px;z-index:9999}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .fade-in{animation:fadeInUp 0.5s ease forwards}
+  </style>
+</head>
+<body>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="toast" id="toast-{{loop.index}}">
+    <div class="flex items-center gap-3 px-5 py-3 rounded-xl border {% if category=='error' %}bg-rose-950/90 border-rose-500/30 text-rose-300{% else %}bg-emerald-950/90 border-emerald-500/30 text-emerald-300{% endif %} shadow-2xl">
+      <span>{% if category=='error' %}⚠️{% else %}✅{% endif %}</span>
+      <span class="text-sm font-medium">{{message}}</span>
+    </div>
+  </div>
+  <script>setTimeout(()=>{const t=document.getElementById('toast-{{loop.index}}');if(t)t.remove()},4000)</script>
+  {% endfor %}
+{% endwith %}
+
+<div class="min-h-screen flex">
+  <!-- Left Panel -->
+  <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)">
+    <div class="absolute inset-0" style="background:radial-gradient(ellipse 80% 60% at 30% 40%,rgba(99,102,241,0.3) 0%,transparent 60%)"></div>
+    <div class="relative z-10 flex flex-col justify-center px-16">
+      <a href="/" class="flex items-center gap-2 mb-16">
+        <div class="w-10 h-10 rounded-xl grad-btn flex items-center justify-center text-white font-black">C</div>
+        <span class="font-black text-white text-xl" style="font-family:'Space Grotesk',sans-serif">CareerPath<span class="grad-text">AI</span></span>
+      </a>
+      <h2 class="text-4xl font-black text-white mb-4">Start Your Career Journey</h2>
+      <p class="text-slate-400 text-lg mb-12">Join thousands of students who found their perfect career path</p>
+      <div class="space-y-5">
+        {% for f in [("🤖","AI-Powered Matching","Get personalized career recommendations"),("📊","Skill Gap Analysis","Know exactly what to learn next"),("💰","₹ Salary Data","Real Indian salary ranges for every career"),("🗺️","Career Roadmap","Step-by-step guide to your dream career")] %}
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg">{{f[0]}}</div>
+          <div>
+            <div class="text-white font-semibold text-sm">{{f[1]}}</div>
+            <div class="text-slate-400 text-xs">{{f[2]}}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="w-full lg:w-1/2 flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-md fade-in">
+      <div class="mb-8">
+        <h1 class="text-3xl font-black text-white mb-2">Create Account</h1>
+        <p class="text-slate-400">Fill in your details to get started</p>
+      </div>
+
+      <form method="POST" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Full Name</label>
+            <input type="text" name="full_name" required/>
+          </div>
+          <div>
+            <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Username</label>
+            <input type="text" name="username" required/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Email</label>
+          <input type="email" name="email" required/>
+        </div>
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Password</label>
+          <div class="relative">
+            <input type="password" name="password" id="password" required oninput="checkStrength(this.value)"/>
+            <button type="button" onclick="togglePwd('password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">👁</button>
+          </div>
+          <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="strength-bar" class="h-full rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div id="strength-text" class="text-xs mt-1 text-slate-500"></div>
+        </div>
+        <div>
+          <label class="block text-slate-400 text-xs uppercase tracking-widest font-semibold mb-2">Confirm Password</label>
+          <div class="relative">
+            <input type="password" name="confirm_password" id="confirm_password" required/>
+            <button type="button" onclick="togglePwd('confirm_password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">👁</button>
+          </div>
+        </div>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="terms" required class="w-4 h-4 rounded" style="width:16px;padding:0"/>
+          <span class="text-slate-400 text-sm">I agree to the <span class="text-blue-400">Terms of Service</span></span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-xl grad-btn text-white font-bold text-base mt-2">Create Account →</button>
+      </form>
+
+      <p class="text-center text-slate-400 text-sm mt-6">
+        Already have an account? <a href="/login" class="text-blue-400 hover:text-blue-300 font-semibold">Login</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePwd(id){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password'}
+function checkStrength(v){
+  const bar=document.getElementById('strength-bar'),txt=document.getElementById('strength-text');
+  let s=0,msg='',color='';
+  if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  if(s<=1){color='#f43f5e';msg='Weak'}else if(s<=3){color='#f59e0b';msg='Fair'}else{color='#10b981';msg='Strong'}
+  bar.style.width=(s/5*100)+'%';bar.style.background=color;txt.textContent=v?msg:'';txt.style.color=color;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}{{ career.career_title }} — CareerPath AI{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-12 pb-24">
+
+  <!-- Hero -->
+  <div class="card p-8 mb-8 fade-in" style="background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(124,58,237,0.1))">
+    <div class="flex flex-col md:flex-row items-start justify-between gap-6">
+      <div class="flex-1">
+        <div class="flex flex-wrap gap-2 mb-3">
+          {% for tag in (career.interest_tags or []) %}
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 border border-blue-500/20 text-blue-300">{{ tag }}</span>
+          {% endfor %}
+          <span class="px-3 py-1 rounded-full text-xs font-semibold {% if career.growth_potential=='High' %}badge-high{% elif career.growth_potential=='Medium' %}badge-medium{% else %}badge-low{% endif %}">
+            {% if career.growth_potential=='High' %}🚀{% elif career.growth_potential=='Medium' %}⚡{% else %}📈{% endif %} {{ career.growth_potential }} Growth
+          </span>
+        </div>
+        <h1 class="text-4xl font-black text-white mb-3">{{ career.career_title }}</h1>
+        <p class="text-slate-400 text-lg mb-4">{{ career.description }}</p>
+        <div class="flex flex-wrap gap-4">
+          <span class="text-emerald-400 font-bold text-lg">💰 {{ career.avg_salary_inr }}</span>
+          <span class="text-slate-400">🎓 Min: {{ career.min_education|replace('_',' ')|title }}</span>
+          {% if career.leadership_required %}<span class="text-amber-400">👑 Leadership Required</span>{% endif %}
+        </div>
+      </div>
+      {% if user_rec %}
+      <div class="relative w-24 h-24 flex-shrink-0">
+        {% set score = user_rec.compatibility_score %}
+        <svg class="w-24 h-24 score-ring" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+          <circle cx="48" cy="48" r="40" fill="none" stroke="{% if score>=80 %}#10b981{% elif score>=60 %}#3b82f6{% else %}#f59e0b{% endif %}" stroke-width="8"
+            stroke-dasharray="251.3" stroke-dashoffset="{{ (251.3*(1-score/100))|int }}" stroke-linecap="round"/>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span class="text-2xl font-black text-white">{{ score }}</span>
+          <span class="text-slate-400 text-xs">match</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="flex gap-3 mt-6">
+      {% if current_user %}
+      <button onclick="toggleSave('{{ career.career_title }}',{{ user_rec.compatibility_score if user_rec else 0 }},'{{ career.avg_salary_inr }}','{{ career.growth_potential }}')"
+        id="save-btn" class="px-5 py-2.5 rounded-xl border transition-all text-sm font-semibold {% if is_saved %}border-rose-500/30 text-rose-400 bg-rose-500/10{% else %}border-white/20 text-slate-300 hover:bg-white/5{% endif %}">
+        {% if is_saved %}❤️ Saved{% else %}🤍 Save Career{% endif %}
+      </button>
+      {% endif %}
+      <a href="/results" class="px-5 py-2.5 rounded-xl border border-white/20 hover:bg-white/5 text-slate-300 text-sm font-semibold transition-all">← Back to Results</a>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-1 p-1 rounded-xl mb-8 sticky top-20 z-10" style="background:rgba(15,23,42,0.9);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08)">
+    {% for tab in [('overview','Overview'),('roadmap','Growth Roadmap'),('skillgap','Skill Gap'),('salary','Salary'),('learning','Learning Plan')] %}
+    <button onclick="showTab('{{ tab[0] }}')" id="tab-{{ tab[0] }}" class="flex-1 py-2 rounded-lg text-sm font-semibold transition-all {% if loop.first %}grad-btn text-white{% else %}text-slate-400 hover:text-white{% endif %}">{{ tab[1] }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- Overview Tab -->
+  <div id="panel-overview" class="fade-in">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="card p-6">
+        <h3 class="text-lg font-bold text-white mb-4">Required Skills</h3>
+        <div class="flex flex-wrap gap-2">
+          {% for skill in (career.required_skills or []) %}
+          <span class="px-3 py-1 rounded-full text-sm bg-blue-500/10 border border-blue-500/20 text-blue-300">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card p-6">
+        <h3 class="text-lg font-bold text-white mb-4">Work Environments</h3>
+        <div class="flex flex-wrap gap-2">
+          {% for env in (career.work_environment or []) %}
+          <span class="px-3 py-1 rounded-full text-sm bg-white/5 border border-white/10 text-slate-300">{{ env|replace('_',' ')|title }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roadmap Tab -->
+  <div id="panel-roadmap" class="hidden fade-in">
+    <div class="relative">
+      {% for step in (career.roadmap or []) %}
+      <div class="flex gap-6 mb-8 fade-in" style="animation-delay:{{ loop.index * 0.1 }}s">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-10 rounded-full grad-btn flex items-center justify-center text-white font-black text-sm flex-shrink-0 {% if loop.first %}pulse-glow{% endif %}">{{ loop.index }}</div>
+          {% if not loop.last %}<div class="w-0.5 flex-1 mt-2" style="background:linear-gradient(180deg,rgba(99,102,241,0.5),transparent);min-height:40px"></div>{% endif %}
+        </div>
+        <div class="card p-5 flex-1 {% if loop.first %}border-blue-500/30{% endif %}">
+          {% if loop.first and current_user %}<span class="text-xs text-blue-400 font-semibold uppercase tracking-widest">📍 Start Here</span>{% endif %}
+          <h3 class="text-white font-bold mt-1">{{ step }}</h3>
+          <p class="text-slate-400 text-sm mt-1">Year {{ loop.index0 * 2 }}–{{ loop.index * 2 }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Skill Gap Tab -->
+  <div id="panel-skillgap" class="hidden fade-in">
+    {% if user_rec %}
+    <div class="card p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Readiness</h3>
+        <span class="text-2xl font-black {% if user_rec.compatibility_score>=80 %}text-emerald-400{% elif user_rec.compatibility_score>=60 %}text-blue-400{% else %}text-amber-400{% endif %}">{{ user_rec.compatibility_score }}%</span>
+      </div>
+      <div class="h-3 rounded-full bg-slate-800 overflow-hidden">
+        <div class="h-full rounded-full transition-all" style="width:{{ user_rec.compatibility_score }}%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)"></div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="card p-6">
+        <h3 class="text-emerald-400 font-bold mb-4">✓ Skills You Have</h3>
+        <div class="space-y-2">
+          {% for skill in (career.required_skills or []) %}
+            {% if skill not in (user_rec.missing_skills or []) %}
+            <div class="flex items-center gap-2 text-sm text-emerald-300">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs">✓</span> {{ skill }}
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card p-6">
+        <h3 class="text-rose-400 font-bold mb-4">✗ Skills to Learn</h3>
+        <div class="space-y-2">
+          {% for skill in (user_rec.missing_skills or []) %}
+          <div class="flex items-center gap-2 text-sm text-rose-300">
+            <span class="w-5 h-5 rounded-full bg-rose-500/20 flex items-center justify-center text-xs">✗</span> {{ skill }}
+          </div>
+          {% endfor %}
+          {% if not user_rec.missing_skills %}
+          <p class="text-emerald-400 text-sm">🎉 You have all required skills!</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card p-12 text-center">
+      <p class="text-slate-400 mb-4">Complete your profile to see your skill gap analysis</p>
+      <a href="/profile" class="inline-block px-6 py-3 rounded-xl grad-btn text-white font-bold">Complete Profile</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Salary Tab -->
+  <div id="panel-salary" class="hidden fade-in">
+    <div class="grid md:grid-cols-2 gap-6 mb-6">
+      {% for stage in [("Entry Level","Year 0-2","₹3-6 LPA"),("Mid Level","Year 3-5","₹6-12 LPA"),("Senior Level","Year 6-10","₹12-20 LPA"),("Expert/Lead","Year 10+","₹20+ LPA")] %}
+      <div class="card p-5">
+        <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold mb-1">{{ stage[0] }}</p>
+        <p class="text-2xl font-black text-white mb-1">{{ stage[2] }}</p>
+        <p class="text-slate-400 text-sm">{{ stage[1] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card p-6">
+      <h3 class="text-lg font-bold text-white mb-4">Full Salary Range</h3>
+      <p class="text-3xl font-black text-emerald-400">{{ career.avg_salary_inr }}</p>
+      <p class="text-slate-400 text-sm mt-2">Based on Indian market data. Varies by city, company, and experience.</p>
+    </div>
+  </div>
+
+  <!-- Learning Plan Tab -->
+  <div id="panel-learning" class="hidden fade-in">
+    <div id="learning-loading" class="card p-12 text-center">
+      <div class="w-10 h-10 rounded-full border-4 border-blue-500/30 border-t-blue-500 animate-spin mx-auto mb-4"></div>
+      <p class="text-slate-400">Generating your personalized learning plan...</p>
+    </div>
+    <div id="learning-content" class="hidden space-y-6">
+      <div class="card p-6" id="learning-time"></div>
+      <div class="card p-6" id="learning-courses"></div>
+      <div class="card p-6" id="learning-milestones"></div>
+      <div class="card p-6" id="learning-tip" style="background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.2)"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tabs=['overview','roadmap','skillgap','salary','learning'];
+function showTab(name){
+  tabs.forEach(t=>{
+    document.getElementById('panel-'+t).classList.add('hidden');
+    const btn=document.getElementById('tab-'+t);
+    btn.className='flex-1 py-2 rounded-lg text-sm font-semibold transition-all '+(t===name?'grad-btn text-white':'text-slate-400 hover:text-white');
+  });
+  document.getElementById('panel-'+name).classList.remove('hidden');
+  if(name==='learning')loadLearning();
+}
+let learningLoaded=false;
+function loadLearning(){
+  if(learningLoaded)return;
+  learningLoaded=true;
+  fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({career_title:'{{ career.career_title }}'})})
+  .then(r=>r.json()).then(d=>{
+    document.getElementById('learning-loading').classList.add('hidden');
+    document.getElementById('learning-content').classList.remove('hidden');
+    document.getElementById('learning-time').innerHTML=`<p class="text-slate-400 text-xs uppercase tracking-widest font-semibold mb-1">Time to Next Level</p><p class="text-2xl font-black text-white">${d.time_to_next_level||'6-12 months'}</p>`;
+    const courses=(d.courses||[]).map(c=>`<div class="flex items-start gap-3 p-3 rounded-xl bg-white/3 border border-white/5 mb-2"><div class="flex-1"><p class="text-white font-semibold text-sm">${c.course_name}</p><p class="text-slate-400 text-xs">${c.platform} · ${c.duration} · ${c.level}</p></div><span class="px-2 py-0.5 rounded-full text-xs bg-blue-500/10 border border-blue-500/20 text-blue-300">${c.skill}</span></div>`).join('');
+    document.getElementById('learning-courses').innerHTML=`<h3 class="text-lg font-bold text-white mb-4">📚 Recommended Courses</h3>${courses}`;
+    const milestones=(d.milestones||[]).map((m,i)=>`<div class="flex items-center gap-3 mb-3"><div class="w-7 h-7 rounded-full grad-btn flex items-center justify-center text-white text-xs font-black">${i+1}</div><span class="text-slate-300 text-sm">${m}</span></div>`).join('');
+    document.getElementById('learning-milestones').innerHTML=`<h3 class="text-lg font-bold text-white mb-4">🎯 Milestones</h3>${milestones}`;
+    document.getElementById('learning-tip').innerHTML=`<p class="text-amber-400 font-bold mb-2">💡 Daily Tip</p><p class="text-slate-300 text-sm">${d.daily_tip||'Dedicate 1-2 hours daily to learning. Consistency beats intensity!'}</p>`;
+  }).catch(()=>{document.getElementById('learning-loading').innerHTML='<p class="text-slate-400">Could not load learning plan. Please try again.</p>';});
+}
+function toggleSave(title,score,salary,growth){
+  fetch('/api/save-career',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({career_title:title,compatibility_score:score,avg_salary_inr:salary,growth_potential:growth})})
+  .then(r=>r.json()).then(d=>{
+    const btn=document.getElementById('save-btn');
+    btn.innerHTML=d.saved?'❤️ Saved':'🤍 Save Career';
+    btn.className='px-5 py-2.5 rounded-xl border transition-all text-sm font-semibold '+(d.saved?'border-rose-500/30 text-rose-400 bg-rose-500/10':'border-white/20 text-slate-300 hover:bg-white/5');
+  });
+}
+</script>
+{% endblock %}

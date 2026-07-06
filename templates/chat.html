@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}AI Career Chat — CareerPath AI{% endblock %}
+{% block content %}
+<div class="flex h-[calc(100vh-64px)] pb-16 md:pb-0">
+
+  <!-- Sidebar -->
+  <div class="hidden md:flex w-72 flex-col border-r border-white/5 p-4" style="background:rgba(15,23,42,0.5)">
+    <h2 class="text-white font-black text-lg mb-4">🤖 CareerBot</h2>
+    <p class="text-slate-400 text-xs mb-6">AI-powered career advisor for the Indian job market</p>
+    <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold mb-3">Suggested Questions</p>
+    <div class="space-y-2" id="suggestions">
+      {% for q in ["What career suits a fresher with Python skills?","How do I become an IAS Officer?","What is the salary of a Data Scientist in India?","What skills do I need for Cybersecurity?","Suggest careers for someone who likes Tech and Business","What is the career growth path for a Software Developer?"] %}
+      <button onclick="sendSuggestion(this)" class="w-full text-left px-3 py-2.5 rounded-xl border border-white/10 bg-white/3 text-slate-300 text-xs hover:border-blue-500/30 hover:bg-blue-500/5 hover:text-blue-300 transition-all">{{ q }}</button>
+      {% endfor %}
+    </div>
+    <div class="mt-auto pt-4 border-t border-white/5">
+      <div class="flex items-center gap-2 text-slate-500 text-xs">
+        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+        Powered by Claude AI
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="flex-1 flex flex-col">
+    <!-- Chat Header -->
+    <div class="px-6 py-4 border-b border-white/5 flex items-center gap-3" style="background:rgba(15,23,42,0.5)">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white text-lg">🤖</div>
+      <div>
+        <p class="text-white font-bold">CareerBot</p>
+        <p class="text-emerald-400 text-xs flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Online</p>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Welcome Message -->
+      <div class="flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+        <div class="max-w-lg">
+          <div class="px-4 py-3 rounded-2xl rounded-tl-sm text-sm text-slate-300 leading-relaxed" style="background:rgba(30,41,59,0.8);border:1px solid rgba(255,255,255,0.08)">
+            👋 Hi! I'm CareerBot, your AI career advisor for the Indian job market. I can help you with career paths, skill requirements, salary information in ₹, and more. What would you like to know?
+          </div>
+          <p class="text-slate-500 text-xs mt-1 ml-1">Just now</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typing" class="hidden px-6 pb-2">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white text-sm">🤖</div>
+        <div class="px-4 py-3 rounded-2xl rounded-tl-sm" style="background:rgba(30,41,59,0.8);border:1px solid rgba(255,255,255,0.08)">
+          <div class="flex gap-1">
+            <div class="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style="animation-delay:0s"></div>
+            <div class="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style="animation-delay:0.15s"></div>
+            <div class="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style="animation-delay:0.3s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="px-6 py-4 border-t border-white/5" style="background:rgba(15,23,42,0.5)">
+      <div class="flex gap-3">
+        <input type="text" id="chat-input" placeholder="Ask about careers, skills, salaries in India..." class="flex-1 rounded-xl" onkeydown="if(event.key==='Enter')sendMessage()"/>
+        <button onclick="sendMessage()" class="px-5 py-3 rounded-xl grad-btn text-white font-semibold flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let chatHistory=[];
+function getTime(){return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+function appendMessage(role,text){
+  const msgs=document.getElementById('messages');
+  const isUser=role==='user';
+  const div=document.createElement('div');
+  div.className='flex items-start gap-3 '+(isUser?'flex-row-reverse':'');
+  div.innerHTML=`
+    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0 ${isUser?'grad-btn':'bg-gradient-to-br from-blue-500 to-violet-500'}">${isUser?'{{ (profile.get("full_name","U")[0])|upper }}':'🤖'}</div>
+    <div class="max-w-lg">
+      <div class="px-4 py-3 rounded-2xl text-sm leading-relaxed ${isUser?'rounded-tr-sm text-white':'rounded-tl-sm text-slate-300'}" style="${isUser?'background:linear-gradient(135deg,#2563eb,#7c3aed)':'background:rgba(30,41,59,0.8);border:1px solid rgba(255,255,255,0.08)'}">
+        ${text.replace(/\n/g,'<br/>')}
+      </div>
+      <p class="text-slate-500 text-xs mt-1 ${isUser?'text-right mr-1':'ml-1'}">${getTime()}</p>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function sendSuggestion(btn){
+  document.getElementById('chat-input').value=btn.textContent;
+  sendMessage();
+}
+async function sendMessage(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';
+  appendMessage('user',text);
+  chatHistory.push({role:'user',content:text});
+  document.getElementById('typing').classList.remove('hidden');
+  document.getElementById('messages').scrollTop=document.getElementById('messages').scrollHeight;
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatHistory})});
+    const data=await res.json();
+    document.getElementById('typing').classList.add('hidden');
+    appendMessage('assistant',data.reply);
+    chatHistory.push({role:'assistant',content:data.reply});
+  }catch(e){
+    document.getElementById('typing').classList.add('hidden');
+    appendMessage('assistant','Sorry, I encountered an error. Please try again.');
+  }
+}
+</script>
+{% endblock %}

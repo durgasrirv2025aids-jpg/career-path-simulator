@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Admin — CareerPath AI{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;background:#020817;color:#e2e8f0;min-height:100vh}
+    h1,h2,h3{font-family:'Space Grotesk',sans-serif}
+    .grad-text{background:linear-gradient(135deg,#60a5fa,#a78bfa,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .grad-btn{background:linear-gradient(135deg,#2563eb,#7c3aed);transition:all 0.3s}
+    .grad-btn:hover{background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 0 25px rgba(99,102,241,0.4)}
+    .card{background:rgba(15,23,42,0.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);border-radius:16px}
+    input,select,textarea{background:rgba(30,41,59,0.5)!important;border:1px solid rgba(255,255,255,0.1)!important;color:#e2e8f0!important;border-radius:12px;padding:10px 14px;width:100%;outline:none;transition:all 0.3s;font-family:'Inter',sans-serif}
+    input:focus,select:focus,textarea:focus{border-color:rgba(99,102,241,0.5)!important;box-shadow:0 0 0 3px rgba(99,102,241,0.1)!important}
+    input::placeholder,textarea::placeholder{color:#64748b}
+    select option{background:#1e293b;color:#e2e8f0}
+    .toast{position:fixed;top:20px;right:20px;z-index:9999}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .fade-in{animation:fadeInUp 0.5s ease forwards}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0f172a}::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="toast" id="toast-{{loop.index}}">
+    <div class="flex items-center gap-3 px-5 py-3 rounded-xl border {% if category=='error' %}bg-rose-950/90 border-rose-500/30 text-rose-300{% else %}bg-emerald-950/90 border-emerald-500/30 text-emerald-300{% endif %} shadow-2xl">
+      <span>{% if category=='error' %}⚠️{% else %}✅{% endif %}</span>
+      <span class="text-sm font-medium">{{message}}</span>
+    </div>
+  </div>
+  <script>setTimeout(()=>{const t=document.getElementById('toast-{{loop.index}}');if(t)t.remove()},4000)</script>
+  {% endfor %}
+{% endwith %}
+
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-64 flex-shrink-0 border-r border-white/5 flex flex-col" style="background:rgba(15,23,42,0.8)">
+    <div class="p-5 border-b border-white/5">
+      <a href="/" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg grad-btn flex items-center justify-center text-white font-black text-sm">C</div>
+        <span class="font-black text-white" style="font-family:'Space Grotesk',sans-serif">CareerPath<span class="grad-text">AI</span></span>
+      </a>
+      <div class="mt-2 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-semibold inline-block">👑 Admin Panel</div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1">
+      {% for item in [('/admin','📊','Dashboard'),('/admin/careers','💼','Manage Careers'),('/admin/users','👥','Users'),('/admin/reports','📈','Reports')] %}
+      <a href="{{ item[0] }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all {% if request.path==item[0] %}grad-btn text-white font-semibold{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">
+        <span>{{ item[1] }}</span> {{ item[2] }}
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="p-4 border-t border-white/5">
+      <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-all">🚪 Logout</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 overflow-auto">
+    <div class="p-8">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

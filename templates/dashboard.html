@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CareerPath AI{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 pb-24">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-10 fade-in">
+    <div>
+      <h1 class="text-4xl font-black text-white">Welcome back, <span class="grad-text">{{ profile.get('full_name','').split()[0] or 'there' }}</span> 👋</h1>
+      <p class="text-slate-400 mt-1" id="current-date"></p>
+    </div>
+    <div class="flex gap-3">
+      <a href="/explore" class="px-4 py-2 rounded-xl border border-white/20 hover:bg-white/5 text-white text-sm font-semibold transition-all">🔍 Explore</a>
+      <a href="/chat" class="px-4 py-2 rounded-xl border border-white/20 hover:bg-white/5 text-white text-sm font-semibold transition-all">🤖 AI Chat</a>
+      <a href="/profile" class="px-4 py-2 rounded-xl grad-btn text-white text-sm font-semibold">✏️ Edit Profile</a>
+    </div>
+  </div>
+
+  <!-- Profile Incomplete Banner -->
+  {% if not profile_complete %}
+  <div class="card p-5 mb-8 fade-in" style="background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.2)">
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">⚠️</span>
+        <div>
+          <p class="text-amber-300 font-semibold">Complete Your Profile</p>
+          <p class="text-slate-400 text-sm">Add your education, interests, and skills to get career matches</p>
+        </div>
+      </div>
+      <a href="/profile" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-300 text-sm font-semibold hover:bg-amber-500/30 transition-all whitespace-nowrap">Complete Now →</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats Row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    {% for stat in [("🎯","Top Match",recs[0].career_title if recs else "—","Complete profile"),("🛠️","Skills",skills_count,"skills added"),("❤️","Saved",saved_count,"careers saved"),("📊","Readiness",overall_readiness|string+"%","overall score")] %}
+    <div class="card p-5 fade-in" style="animation-delay:{{ loop.index * 0.05 }}s">
+      <div class="text-2xl mb-2">{{ stat[0] }}</div>
+      <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold mb-1">{{ stat[1] }}</p>
+      <p class="text-white font-black text-xl truncate">{{ stat[2] }}</p>
+      <p class="text-slate-500 text-xs mt-1">{{ stat[3] }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6 mb-8">
+    <!-- Top Career Matches -->
+    <div class="lg:col-span-2">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-black text-white">Top Career Matches</h2>
+        <a href="/results" class="text-blue-400 hover:text-blue-300 text-sm transition-all">View All →</a>
+      </div>
+      {% if recs %}
+      <div class="space-y-3">
+        {% for rec in recs %}
+        {% set score = rec.compatibility_score %}
+        <div class="card p-4 hover:border-white/20 transition-all fade-in" style="animation-delay:{{ loop.index * 0.1 }}s">
+          <div class="flex items-center gap-4">
+            <div class="w-8 h-8 rounded-lg grad-btn flex items-center justify-center text-white font-black text-xs">#{{ rec.rank }}</div>
+            <div class="relative w-12 h-12 flex-shrink-0">
+              <svg class="w-12 h-12 score-ring" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="4"/>
+                <circle cx="24" cy="24" r="20" fill="none" stroke="{% if score>=80 %}#10b981{% elif score>=60 %}#3b82f6{% else %}#f59e0b{% endif %}" stroke-width="4"
+                  stroke-dasharray="125.6" stroke-dashoffset="{{ (125.6*(1-score/100))|int }}" stroke-linecap="round"/>
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-xs font-black text-white">{{ score }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-white font-bold truncate">{{ rec.career_title }}</p>
+              <p class="text-slate-400 text-xs">{{ rec.avg_salary_inr }}</p>
+            </div>
+            <a href="/career/{{ rec.career_title|urlencode }}" class="px-3 py-1.5 rounded-lg grad-btn text-white text-xs font-semibold whitespace-nowrap">View Path</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card p-10 text-center">
+        <p class="text-slate-400 mb-4">No career matches yet</p>
+        <a href="/profile" class="inline-block px-5 py-2 rounded-xl grad-btn text-white text-sm font-bold">Complete Profile →</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Readiness Gauge -->
+    <div class="card p-6">
+      <h2 class="text-lg font-black text-white mb-6">Career Readiness</h2>
+      <div class="flex flex-col items-center">
+        <div class="relative w-40 h-40 mb-4">
+          <svg class="w-40 h-40 score-ring" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="12"/>
+            <circle cx="80" cy="80" r="68" fill="none" stroke="url(#dashGrad)" stroke-width="12"
+              stroke-dasharray="427.3" stroke-dashoffset="{{ (427.3*(1-overall_readiness/100))|int }}" stroke-linecap="round"/>
+            <defs><linearGradient id="dashGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-4xl font-black text-white">{{ overall_readiness }}</span>
+            <span class="text-slate-400 text-sm">/ 100</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm text-center">
+          {% if overall_readiness >= 80 %}🌟 Excellent! You're well-prepared.
+          {% elif overall_readiness >= 60 %}💪 Good progress! Keep building skills.
+          {% elif overall_readiness >= 40 %}📚 Keep learning! You're on the right track.
+          {% else %}🌱 Just starting! Complete your profile.{% endif %}
+        </p>
+        <a href="/results" class="mt-4 px-4 py-2 rounded-xl grad-btn text-white text-sm font-semibold">View Full Results</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Careers -->
+  {% if saved %}
+  <div class="mb-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-black text-white">Recently Saved</h2>
+      <a href="/saved" class="text-blue-400 hover:text-blue-300 text-sm transition-all">View All →</a>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4">
+      {% for s in saved %}
+      <div class="card p-4 hover:border-white/20 transition-all fade-in">
+        <div class="flex items-start justify-between mb-2">
+          <h3 class="text-white font-bold">{{ s.career_title }}</h3>
+          <span class="text-rose-400 text-sm">❤️</span>
+        </div>
+        <p class="text-emerald-400 text-sm font-semibold mb-3">{{ s.avg_salary_inr }}</p>
+        <a href="/career/{{ s.career_title|urlencode }}" class="text-blue-400 hover:text-blue-300 text-xs transition-all">View Path →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+document.getElementById('current-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+</script>
+{% endblock %}

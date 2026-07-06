@@ -1,0 +1,66 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reports — Admin{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+<div class="mb-8 fade-in">
+  <h1 class="text-3xl font-black text-white mb-1">Platform <span class="grad-text">Reports</span></h1>
+  <p class="text-slate-400">Analytics and insights for CareerPath AI</p>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <!-- Education Breakdown -->
+  <div class="card p-6 fade-in">
+    <h2 class="text-lg font-bold text-white mb-5">Education Breakdown</h2>
+    <canvas id="eduChart" height="200"></canvas>
+  </div>
+
+  <!-- Interest Frequency -->
+  <div class="card p-6 fade-in" style="animation-delay:0.1s">
+    <h2 class="text-lg font-bold text-white mb-5">Interest Frequency</h2>
+    <canvas id="interestChart" height="200"></canvas>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="card p-6 fade-in md:col-span-2" style="animation-delay:0.2s">
+    <h2 class="text-lg font-bold text-white mb-5">Platform Summary</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="text-center">
+        <p class="text-4xl font-black grad-text">{{ users_count }}</p>
+        <p class="text-slate-400 text-sm mt-1">Total Users</p>
+      </div>
+      <div class="text-center">
+        <p class="text-4xl font-black text-emerald-400">{{ edu_counts|length }}</p>
+        <p class="text-slate-400 text-sm mt-1">Education Levels</p>
+      </div>
+      <div class="text-center">
+        <p class="text-4xl font-black text-violet-400">{{ interest_counts|length }}</p>
+        <p class="text-slate-400 text-sm mt-1">Interest Areas</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const chartDefaults={color:'rgba(255,255,255,0.7)',borderColor:'rgba(255,255,255,0.1)'};
+Chart.defaults.color='rgba(255,255,255,0.6)';
+Chart.defaults.borderColor='rgba(255,255,255,0.08)';
+
+new Chart(document.getElementById('eduChart'),{
+  type:'doughnut',
+  data:{
+    labels:{{ edu_counts.keys()|list|tojson }},
+    datasets:[{data:{{ edu_counts.values()|list|tojson }},backgroundColor:['#3b82f6','#8b5cf6','#10b981','#f59e0b','#f43f5e','#06b6d4'],borderWidth:0}]
+  },
+  options:{plugins:{legend:{position:'bottom'}},cutout:'65%'}
+});
+
+new Chart(document.getElementById('interestChart'),{
+  type:'bar',
+  data:{
+    labels:{{ interest_counts.keys()|list|tojson }},
+    datasets:[{data:{{ interest_counts.values()|list|tojson }},backgroundColor:'rgba(99,102,241,0.6)',borderColor:'rgba(99,102,241,1)',borderWidth:1,borderRadius:6}]
+  },
+  options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,0.05)'}},x:{grid:{display:false}}}}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}CareerPath AI — Find Your Perfect Career{% endblock %}
+{% block head %}
+<style>
+  .hero-mesh { background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.25) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 50%, rgba(139,92,246,0.15) 0%, transparent 50%), radial-gradient(ellipse 40% 60% at 20% 80%, rgba(59,130,246,0.1) 0%, transparent 50%); }
+  .category-card { transition: all 0.3s; cursor: pointer; }
+  .category-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .step-line { position: absolute; top: 50%; left: 100%; width: 100%; height: 2px; background: linear-gradient(90deg, rgba(99,102,241,0.5), transparent); border-top: 2px dashed rgba(99,102,241,0.3); }
+  @keyframes counter { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .particle { position: absolute; border-radius: 50%; background: rgba(99,102,241,0.3); animation: float 4s ease-in-out infinite; }
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-mesh relative min-h-screen flex items-center justify-center overflow-hidden px-4">
+  <!-- Particles -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    {% for i in range(12) %}
+    <div class="particle" style="width:{{[4,6,8,3,5][i%5]}}px;height:{{[4,6,8,3,5][i%5]}}px;left:{{[10,20,35,50,65,75,85,15,45,60,80,25][i]}}%;top:{{[15,40,25,60,20,45,70,80,35,55,30,65][i]}}%;animation-delay:{{i*0.4}}s;animation-duration:{{3+i*0.3}}s;opacity:{{0.3+i*0.05}}"></div>
+    {% endfor %}
+  </div>
+
+  <div class="relative z-10 text-center max-w-5xl mx-auto fade-in">
+    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-300 text-sm font-medium mb-8">
+      <span class="text-yellow-400">✦</span> AI-Powered Career Guidance
+    </div>
+    <h1 class="text-5xl md:text-7xl font-black tracking-tighter mb-6 leading-none">
+      Find Your<br/>
+      <span class="grad-text">Perfect Career</span><br/>
+      Path
+    </h1>
+    <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+      Explore career paths based on your education, skills, and interests — with AI-powered matching and salaries in ₹
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="/register" class="px-8 py-4 rounded-xl grad-btn text-white font-bold text-lg shadow-2xl">Get Started →</a>
+      <a href="/explore" class="px-8 py-4 rounded-xl border border-white/20 hover:bg-white/5 text-white font-semibold text-lg transition-all">Explore Careers</a>
+    </div>
+    <!-- Floating pills -->
+    <div class="flex flex-wrap justify-center gap-3 mt-12">
+      {% for item in [("💻","Technology"),("🏥","Healthcare"),("📊","Business"),("🎨","Creative Arts"),("⚙️","Engineering"),("🏛️","Government")] %}
+      <span class="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-slate-300 text-sm float" style="animation-delay:{{loop.index*0.2}}s">{{item[0]}} {{item[1]}}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-slate-500 animate-bounce">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="py-16 border-y border-white/5" style="background:rgba(15,23,42,0.5)">
+  <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+    {% for stat in [("300+","Career Paths"),("18","Interest Areas"),("AI","Smart Scoring"),("","Indian Salaries")] %}
+    <div class="fade-in">
+      <div class="text-4xl font-black grad-text mb-2">{{stat[0]}}</div>
+      <div class="text-slate-400 text-sm uppercase tracking-widest font-semibold">{{stat[1]}}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-24 px-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16">
+      <p class="text-slate-400 text-sm uppercase tracking-widest font-semibold mb-3">Simple Process</p>
+      <h2 class="text-4xl font-black text-white">How It <span class="grad-text">Works</span></h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      {% for step in [("01","🔐","Create Account","Sign up in seconds with your email and basic details"),("02","📝","Set Up Profile","Tell us your education, interests, skills, and work preferences"),("03","🚀","Explore Matches","Get AI-powered career recommendations with ₹ salary data")] %}
+      <div class="card p-8 text-center relative fade-in" style="animation-delay:{{loop.index*0.1}}s">
+        <div class="w-12 h-12 rounded-full grad-btn flex items-center justify-center text-white font-black text-sm mx-auto mb-4">{{step[0]}}</div>
+        <div class="text-4xl mb-4">{{step[1]}}</div>
+        <h3 class="text-xl font-bold text-white mb-3">{{step[2]}}</h3>
+        <p class="text-slate-400 leading-relaxed">{{step[3]}}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Career Categories -->
+<section class="py-24 px-4" style="background:rgba(15,23,42,0.3)">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <p class="text-slate-400 text-sm uppercase tracking-widest font-semibold mb-3">Browse by Field</p>
+      <h2 class="text-4xl font-black text-white">Career <span class="grad-text">Categories</span></h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      {% set cats = [("","Technology","blue","37"),("","Business","emerald","28"),("","Healthcare","rose","27"),("","Creative Arts","pink","27"),("","Engineering","orange","21"),("","Government","amber","20"),("","Finance","green","22"),("","Science","violet","23"),("","Law","slate","21"),("","Media","cyan","23")] %}
+      {% for cat in cats %}
+      <a href="/explore?category={{cat[1]}}" class="category-card card p-5 text-center group">
+        <div class="text-3xl mb-3">{{cat[0]}}</div>
+        <div class="text-white font-semibold text-sm mb-1">{{cat[1]}}</div>
+        <div class="text-xs text-slate-500">{{cat[3]}} careers</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="py-24 px-4">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-12">
+      <p class="text-slate-400 text-sm uppercase tracking-widest font-semibold mb-3">Why Choose Us</p>
+      <h2 class="text-4xl font-black text-white">Everything You Need to <span class="grad-text">Decide</span></h2>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for feat in [("🤖","AI Career Matching","Smart algorithm matches your profile to ideal careers"),("📊","Skill Gap Analysis","See exactly which skills you need to develop"),("🗺️","Career Roadmap","Step-by-step path from where you are to where you want to be"),("💰","Salary in ₹","Real Indian salary data for every career path"),("👑","Leadership Fit","Find careers that match your leadership style"),("🎯","Multiple Interests","Explore careers across 18 different interest areas")] %}
+      <div class="card p-5 flex items-start gap-4 hover:border-white/20 transition-all">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-lg flex-shrink-0">{{feat[0]}}</div>
+        <div>
+          <div class="text-white font-semibold mb-1">{{feat[1]}}</div>
+          <div class="text-slate-400 text-sm">{{feat[2]}}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="py-24 px-4">
+  <div class="max-w-4xl mx-auto text-center card p-16 glow" style="background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(124,58,237,0.2))">
+    <h2 class="text-4xl font-black text-white mb-4">Ready to Discover Your Career?</h2>
+
+    <a href="/register" class="inline-block px-10 py-4 rounded-xl grad-btn text-white font-bold text-lg shadow-2xl">Start for Free →</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-white/5 py-12 px-4" style="background:rgba(2,8,23,0.8)">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg grad-btn flex items-center justify-center text-white font-black text-sm">C</div>
+      <span class="font-black text-white" style="font-family:'Space Grotesk',sans-serif">CareerPath<span class="grad-text">AI</span></span>
+    </div>
+    <div class="flex gap-6 text-slate-400 text-sm">
+      <a href="/explore" class="hover:text-white transition-all">Explore</a>
+      <a href="/login" class="hover:text-white transition-all">Login</a>
+      <a href="/register" class="hover:text-white transition-all">Register</a>
+    </div>
+
+  </div>
+</footer>
+{% endblock %}

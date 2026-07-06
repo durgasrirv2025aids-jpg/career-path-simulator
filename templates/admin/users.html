@@ -1,0 +1,52 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Users — Admin{% endblock %}
+{% block content %}
+<div class="mb-8 fade-in">
+  <h1 class="text-3xl font-black text-white mb-1">Manage <span class="grad-text">Users</span></h1>
+  <p class="text-slate-400">{{ users|length }} registered users</p>
+</div>
+
+<div class="card overflow-hidden fade-in">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/5">
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">User</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Education</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Interests</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Skills</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Role</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Joined</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        {% for user in users %}
+        <tr class="hover:bg-white/2 transition-all">
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full grad-btn flex items-center justify-center text-white font-bold text-sm">{{ (user.full_name or 'U')[0]|upper }}</div>
+              <div>
+                <p class="text-white font-semibold">{{ user.full_name or '—' }}</p>
+                <p class="text-slate-400 text-xs">@{{ user.username or '—' }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="p-4"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-500/10 border border-blue-500/20 text-blue-300">{{ (user.education_level or 'N/A')|replace('_',' ')|title }}</span></td>
+          <td class="p-4 text-slate-400 text-xs">{{ (user.interests or [])|join(', ') or '—' }}</td>
+          <td class="p-4 text-slate-400">{{ (user.skills or [])|length }} skills</td>
+          <td class="p-4">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if user.role=='admin' %}bg-amber-500/10 border border-amber-500/20 text-amber-300{% else %}bg-slate-500/10 border border-slate-500/20 text-slate-400{% endif %}">
+              {{ user.role or 'user' }}
+            </span>
+          </td>
+          <td class="p-4 text-slate-400 text-xs">{{ user.created_at[:10] if user.created_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not users %}
+    <p class="text-slate-400 text-center py-12">No users registered yet</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

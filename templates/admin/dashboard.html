@@ -1,0 +1,59 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Dashboard — CareerPath AI{% endblock %}
+{% block content %}
+<div class="mb-8 fade-in">
+  <h1 class="text-3xl font-black text-white mb-1">Admin <span class="grad-text">Dashboard</span></h1>
+  <p class="text-slate-400">Overview of CareerPath AI platform</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  {% for stat in [("👥","Total Users",users_count,"registered"),("💼","Career Paths",careers_count,"in database"),("🤖","AI Powered","100%","recommendations"),("🇮🇳","Market","India","focused")] %}
+  <div class="card p-5 fade-in" style="animation-delay:{{ loop.index * 0.05 }}s">
+    <div class="text-2xl mb-2">{{ stat[0] }}</div>
+    <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold mb-1">{{ stat[1] }}</p>
+    <p class="text-white font-black text-2xl">{{ stat[2] }}</p>
+    <p class="text-slate-500 text-xs mt-1">{{ stat[3] }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Recent Users -->
+<div class="card p-6 fade-in">
+  <div class="flex items-center justify-between mb-5">
+    <h2 class="text-lg font-black text-white">Recent Registrations</h2>
+    <a href="/admin/users" class="text-blue-400 hover:text-blue-300 text-sm transition-all">View All →</a>
+  </div>
+  {% if recent_users %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/5">
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold pb-3">Name</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold pb-3">Username</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold pb-3">Education</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold pb-3">Joined</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        {% for user in recent_users %}
+        <tr class="hover:bg-white/2 transition-all">
+          <td class="py-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full grad-btn flex items-center justify-center text-white font-bold text-xs">{{ (user.full_name or 'U')[0]|upper }}</div>
+              <span class="text-white font-medium">{{ user.full_name or '—' }}</span>
+            </div>
+          </td>
+          <td class="py-3 text-slate-400">@{{ user.username or '—' }}</td>
+          <td class="py-3"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-500/10 border border-blue-500/20 text-blue-300">{{ (user.education_level or 'N/A')|replace('_',' ')|title }}</span></td>
+          <td class="py-3 text-slate-400">{{ user.created_at[:10] if user.created_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-slate-400 text-center py-8">No users registered yet</p>
+  {% endif %}
+</div>
+{% endblock %}

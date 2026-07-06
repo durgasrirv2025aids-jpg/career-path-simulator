@@ -1,0 +1,58 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage Careers — Admin{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-8 fade-in">
+  <div>
+    <h1 class="text-3xl font-black text-white mb-1">Manage <span class="grad-text">Careers</span></h1>
+    <p class="text-slate-400">{{ careers|length }} career paths in database</p>
+  </div>
+  <a href="/admin/careers/new" class="px-5 py-2.5 rounded-xl grad-btn text-white font-semibold text-sm">+ Add New Career</a>
+</div>
+
+<div class="card overflow-hidden fade-in">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/5">
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Career</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Salary</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Growth</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Status</th>
+          <th class="text-left text-slate-400 text-xs uppercase tracking-widest font-semibold p-4">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        {% for career in careers %}
+        <tr class="hover:bg-white/2 transition-all">
+          <td class="p-4">
+            <div>
+              <p class="text-white font-semibold">{{ career.career_title }}</p>
+              <p class="text-slate-400 text-xs">{{ (career.interest_tags or ['General'])|join(', ') }}</p>
+            </div>
+          </td>
+          <td class="p-4 text-emerald-400 text-xs">{{ career.avg_salary_inr }}</td>
+          <td class="p-4">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if career.growth_potential=='High' %}bg-emerald-500/10 border border-emerald-500/20 text-emerald-300{% elif career.growth_potential=='Medium' %}bg-amber-500/10 border border-amber-500/20 text-amber-300{% else %}bg-blue-500/10 border border-blue-500/20 text-blue-300{% endif %}">
+              {{ career.growth_potential }}
+            </span>
+          </td>
+          <td class="p-4">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if career.is_active %}bg-emerald-500/10 border border-emerald-500/20 text-emerald-300{% else %}bg-slate-500/10 border border-slate-500/20 text-slate-400{% endif %}">
+              {{ 'Active' if career.is_active else 'Inactive' }}
+            </span>
+          </td>
+          <td class="p-4">
+            <div class="flex gap-2">
+              <a href="/admin/careers/{{ career.id }}/edit" class="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/5 text-slate-300 text-xs transition-all">Edit</a>
+              <form method="POST" action="/admin/careers/{{ career.id }}/delete" onsubmit="return confirm('Delete this career?')">
+                <button type="submit" class="px-3 py-1.5 rounded-lg border border-rose-500/20 hover:bg-rose-500/10 text-rose-400 text-xs transition-all">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
